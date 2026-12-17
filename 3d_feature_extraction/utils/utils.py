@@ -9,7 +9,7 @@ import torch.autograd as autograd
 from PIL import ImageFilter
 from easydict import EasyDict
 import yaml
-# from data.datasets import Dataset_3D
+
 
 def merge_new_config(config, new_config):
     for key, val in new_config.items():
@@ -243,7 +243,3 @@ class GaussianBlur(object):
         sigma = random.uniform(self.sigma[0], self.sigma[1])
         x = x.filter(ImageFilter.GaussianBlur(radius=sigma))
         return x
-
-def get_dataset(train_transform, tokenizer, args, dataset_name=None):
-    dataset_3d = Dataset_3D(args, tokenizer, dataset_name, train_transform)
-    return dataset_3d.dataset

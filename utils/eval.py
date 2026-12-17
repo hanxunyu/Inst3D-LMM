@@ -290,57 +290,6 @@ def calc_scanqa_score(preds, tokenizer, scorers, config=None):
     return val_scores
 
 
-def calc_sqa3d_score(preds, tokenizer, scorers, config=None):
-    val_scores = {}
-    tmp_preds = {}
-    tmp_targets = {}
-    metrics = {
-        'type0_count': 1e-10, 'type1_count': 1e-10, 'type2_count': 1e-10,
-        'type3_count': 1e-10, 'type4_count': 1e-10, 'type5_count': 1e-10,
-    }
-    em_overall = 0
-    em_refined_overall = 0
-    em_type = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
-    em_refined_type = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
-    print("Total samples:", len(preds))
-    for i, output in enumerate(preds):
-        item_id = f"{output['scene_id']}_{output['gt_id']}_{output['qid']}_{i}"
-        pred = output["pred"]
-        if len(pred) > 1:
-            if pred[-1] == '.':
-                pred = pred[:-1]
-            pred = pred[0].lower() + pred[1:]
-        pred = clean_answer(pred)
-        ref_captions = [clean_answer(caption) for caption in output['ref_captions']]
-        em_flag, em_refined_flag = answer_match(pred, ref_captions)
-        em_overall += em_flag
-        em_refined_overall += em_refined_flag
-        sqa_type = int(output['type_info'])
-        em_type[sqa_type] += em_flag
-        em_refined_type[sqa_type] += em_refined_flag
-        metrics[f'type{sqa_type}_count'] += 1
-        tmp_preds[item_id] = [{'caption': pred}]
-        ref_captions = [p.replace("\n", " ").strip() for p in ref_captions]
-        tmp_targets[item_id] = [{'caption': caption} for caption in ref_captions]
-    tmp_preds = tokenizer.tokenize(tmp_preds)
-    tmp_targets = tokenizer.tokenize(tmp_targets)
-    em_overall = em_overall / len(preds)
-    em_refined_overall = em_refined_overall / len(preds)
-    val_scores["[sqa3d] EM1"] = em_overall
-    val_scores["[sqa3d] EM1_refined"] = em_refined_overall
-    for key in em_type.keys():
-        val_scores[f'[sqa3d] EM_type{key}'] = em_type[key] / metrics[f'type{key}_count']
-        val_scores[f'[sqa3d] EM_refined_type{key}'] = em_refined_type[key] / metrics[f'type{key}_count']
-    for scorer, method in scorers:
-        score, scores = scorer.compute_score(tmp_targets, tmp_preds)
-        if type(method) == list:
-            for sc, scs, m in zip(score, scores, method):
-                val_scores[f"[sqa3d] {m}"] = sc
-        else:
-            val_scores[f"[sqa3d] {method}"] = score
-    return val_scores
-
-
 if __name__ == '__main__':
     saved_preds = json.load(open(''))
     val_scores = calc_multi3dref_score(saved_preds)

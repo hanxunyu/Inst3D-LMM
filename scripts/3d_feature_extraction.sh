@@ -67,8 +67,4 @@ python 3d_feature_extraction/get_3D_features.py \
     --pc-model $pc_model \
     --pc-feat-dim 1408 \
     --embed-dim 1024 \
-    --validate_dataset_name modelnet40_openshape \
-    --validate_dataset_name_lvis objaverse_lvis_openshape \
-    --validate_dataset_name_scanobjnn scanobjnn_openshape \
-    --evaluate_3d \
     --ckpt_path $ckpt_path
